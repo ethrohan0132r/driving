@@ -1,12 +1,12 @@
-from fastapi import FastAPI, APIRouter
+from fastapi import FastAPI, APIRouter, HTTPException
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
 import os
 import logging
 from pathlib import Path
-from pydantic import BaseModel, Field, ConfigDict
-from typing import List
+from pydantic import BaseModel, Field, ConfigDict, EmailStr
+from typing import List, Optional
 import uuid
 from datetime import datetime, timezone
 
@@ -28,7 +28,7 @@ api_router = APIRouter(prefix="/api")
 
 # Define Models
 class StatusCheck(BaseModel):
-    model_config = ConfigDict(extra="ignore")  # Ignore MongoDB's _id field
+    model_config = ConfigDict(extra="ignore")
     
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
     client_name: str
@@ -37,10 +37,42 @@ class StatusCheck(BaseModel):
 class StatusCheckCreate(BaseModel):
     client_name: str
 
+# Enrollment Models
+class EnrollmentCreate(BaseModel):
+    name: str
+    phone: str
+    course: str
+
+class Enrollment(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    name: str
+    phone: str
+    course: str
+    timestamp: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+# Contact Models
+class ContactCreate(BaseModel):
+    name: str
+    phone: str
+    email: Optional[str] = None
+    message: str
+
+class Contact(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    name: str
+    phone: str
+    email: Optional[str] = None
+    message: str
+    timestamp: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
 # Add your routes to the router instead of directly to app
 @api_router.get("/")
 async def root():
-    return {"message": "Hello World"}
+    return {"message": "Driving School API - Welcome!"}
 
 @api_router.post("/status", response_model=StatusCheck)
 async def create_status_check(input: StatusCheckCreate):
@@ -65,6 +97,68 @@ async def get_status_checks():
             check['timestamp'] = datetime.fromisoformat(check['timestamp'])
     
     return status_checks
+
+# Enrollment Endpoints
+@api_router.post("/enrollments", response_model=Enrollment)
+async def create_enrollment(input: EnrollmentCreate):
+    try:
+        enrollment_dict = input.model_dump()
+        enrollment_obj = Enrollment(**enrollment_dict)
+        
+        # Convert to dict and serialize datetime to ISO string for MongoDB
+        doc = enrollment_obj.model_dump()
+        doc['timestamp'] = doc['timestamp'].isoformat()
+        
+        _ = await db.enrollments.insert_one(doc)
+        return enrollment_obj
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+@api_router.get("/enrollments", response_model=List[Enrollment])
+async def get_enrollments():
+    try:
+        # Exclude MongoDB's _id field from the query results
+        enrollments = await db.enrollments.find({}, {"_id": 0}).sort("timestamp", -1).to_list(1000)
+        
+        # Convert ISO string timestamps back to datetime objects
+        for enrollment in enrollments:
+            if isinstance(enrollment['timestamp'], str):
+                enrollment['timestamp'] = datetime.fromisoformat(enrollment['timestamp'])
+        
+        return enrollments
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+# Contact Endpoints
+@api_router.post("/contacts", response_model=Contact)
+async def create_contact(input: ContactCreate):
+    try:
+        contact_dict = input.model_dump()
+        contact_obj = Contact(**contact_dict)
+        
+        # Convert to dict and serialize datetime to ISO string for MongoDB
+        doc = contact_obj.model_dump()
+        doc['timestamp'] = doc['timestamp'].isoformat()
+        
+        _ = await db.contacts.insert_one(doc)
+        return contact_obj
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+@api_router.get("/contacts", response_model=List[Contact])
+async def get_contacts():
+    try:
+        # Exclude MongoDB's _id field from the query results
+        contacts = await db.contacts.find({}, {"_id": 0}).sort("timestamp", -1).to_list(1000)
+        
+        # Convert ISO string timestamps back to datetime objects
+        for contact in contacts:
+            if isinstance(contact['timestamp'], str):
+                contact['timestamp'] = datetime.fromisoformat(contact['timestamp'])
+        
+        return contacts
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
 
 # Include the router in the main app
 app.include_router(api_router)
