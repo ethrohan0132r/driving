@@ -1,0 +1,135 @@
+{
+  "timestamp": "2025-11-10T06:07:35.630278",
+  "total_tests": 7,
+  "passed_tests": 7,
+  "success_rate": 100.0,
+  "test_results": [
+    {
+      "test_name": "Root API",
+      "method": "GET",
+      "endpoint": "",
+      "expected_status": 200,
+      "actual_status": 200,
+      "success": true,
+      "response_data": {
+        "message": "Driving School API - Welcome!"
+      },
+      "error": null
+    },
+    {
+      "test_name": "Create Enrollment",
+      "method": "POST",
+      "endpoint": "enrollments",
+      "expected_status": 200,
+      "actual_status": 200,
+      "success": true,
+      "response_data": {
+        "id": "3ea1802c-697f-455a-9175-d556e7111561",
+        "name": "Test Student",
+        "phone": "01700000000",
+        "course": "Private Car Course",
+        "timestamp": "2025-11-10T06:07:33.016230Z"
+      },
+      "error": null
+    },
+    {
+      "test_name": "Get Enrollments",
+      "method": "GET",
+      "endpoint": "enrollments",
+      "expected_status": 200,
+      "actual_status": 200,
+      "success": true,
+      "response_data": [
+        {
+          "id": "3ea1802c-697f-455a-9175-d556e7111561",
+          "name": "Test Student",
+          "phone": "01700000000",
+          "course": "Private Car Course",
+          "timestamp": "2025-11-10T06:07:33.016230Z"
+        },
+        {
+          "id": "34ffe27c-1d26-41f3-bba7-039784718ef9",
+          "name": "Test User",
+          "phone": "01712345678",
+          "course": "Private Car Course",
+          "timestamp": "2025-11-10T06:03:57.647737Z"
+        }
+      ],
+      "error": null
+    },
+    {
+      "test_name": "Create Contact",
+      "method": "POST",
+      "endpoint": "contacts",
+      "expected_status": 200,
+      "actual_status": 200,
+      "success": true,
+      "response_data": {
+        "id": "55387292-e213-4d89-b381-2879f46938be",
+        "name": "Test Contact",
+        "phone": "01700000001",
+        "email": "test@example.com",
+        "message": "This is a test message from automated testing.",
+        "timestamp": "2025-11-10T06:07:34.018466Z"
+      },
+      "error": null
+    },
+    {
+      "test_name": "Get Contacts",
+      "method": "GET",
+      "endpoint": "contacts",
+      "expected_status": 200,
+      "actual_status": 200,
+      "success": true,
+      "response_data": [
+        {
+          "id": "55387292-e213-4d89-b381-2879f46938be",
+          "name": "Test Contact",
+          "phone": "01700000001",
+          "email": "test@example.com",
+          "message": "This is a test message from automated testing.",
+          "timestamp": "2025-11-10T06:07:34.018466Z"
+        },
+        {
+          "id": "3e209f65-d2b8-443b-b652-927ec862d05e",
+          "name": "Test Contact",
+          "phone": "01812345678",
+          "email": "test@example.com",
+          "message": "This is a test message",
+          "timestamp": "2025-11-10T06:04:16.802638Z"
+        }
+      ],
+      "error": null
+    },
+    {
+      "test_name": "Create Status Check",
+      "method": "POST",
+      "endpoint": "status",
+      "expected_status": 200,
+      "actual_status": 200,
+      "success": true,
+      "response_data": {
+        "id": "a60ddfd3-539c-4aea-9f29-424f3fcce764",
+        "client_name": "test_client",
+        "timestamp": "2025-11-10T06:07:35.004578Z"
+      },
+      "error": null
+    },
+    {
+      "test_name": "Get Status Checks",
+      "method": "GET",
+      "endpoint": "status",
+      "expected_status": 200,
+      "actual_status": 200,
+      "success": true,
+      "response_data": [
+        {
+          "id": "a60ddfd3-539c-4aea-9f29-424f3fcce764",
+          "client_name": "test_client",
+          "timestamp": "2025-11-10T06:07:35.004578Z"
+        }
+      ],
+      "error": null
+    }
+  ]
+}
