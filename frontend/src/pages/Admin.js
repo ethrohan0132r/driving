@@ -97,13 +97,13 @@ export default function Admin() {
               >
                 {language === 'bn' ? 'English' : 'বাংলা'}
               </button>
-              <Link
-                to="/"
+              <button
+                onClick={() => navigate('/')}
                 className="flex items-center space-x-2 px-4 py-2 bg-white text-green-600 rounded-lg hover:bg-gray-100 transition font-semibold"
               >
                 <ArrowLeft className="h-5 w-5" />
                 <span>{t.backHome}</span>
-              </Link>
+              </button>
             </div>
           </div>
         </div>
